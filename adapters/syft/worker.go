@@ -3,7 +3,6 @@ package syft
 import (
 	"context"
 	"encoding/json"
-	"os/exec"
 
 	"github.com/wilsonify/OCI-Evidence/internal/workers"
 	"github.com/wilsonify/OCI-Evidence/pkg/model"
@@ -49,7 +48,7 @@ func (w Worker) Scan(ctx context.Context, subject model.Artifact, req workers.Re
 	if req.Capability != "sbom" {
 		return workers.Result{State: model.StateUnsupported, Payload: map[string]any{"message": "unsupported capability"}}, nil
 	}
-	out, err := exec.CommandContext(ctx, "syft", "scan", subject.Reference, "-o", "json").CombinedOutput()
+	out, err := workers.RunCommand(ctx, "syft", "scan", subject.Reference, "-o", "json")
 	if err != nil {
 		return workers.Result{}, err
 	}

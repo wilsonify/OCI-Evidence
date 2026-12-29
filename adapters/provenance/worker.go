@@ -3,7 +3,6 @@ package provenance
 import (
 	"context"
 	"encoding/json"
-	"os/exec"
 
 	"github.com/wilsonify/OCI-Evidence/internal/workers"
 	"github.com/wilsonify/OCI-Evidence/pkg/model"
@@ -33,7 +32,7 @@ func (w Worker) Scan(ctx context.Context, subject model.Artifact, req workers.Re
 	if req.Capability != "provenance" {
 		return workers.Result{State: model.StateUnsupported, Payload: map[string]any{"message": "unsupported capability"}}, nil
 	}
-	out, err := exec.CommandContext(ctx, "cosign", "verify-attestation", subject.Reference, "--insecure-ignore-tlog=false").CombinedOutput()
+	out, err := workers.RunCommand(ctx, "cosign", "verify-attestation", subject.Reference, "--insecure-ignore-tlog=false")
 	if err != nil {
 		return workers.Result{}, err
 	}
